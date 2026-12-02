@@ -309,7 +309,13 @@ public class GrapchicsPipeline : MonoBehaviour
 
     private List<Vector4> VertsDivZ(List<Vector4> pts)
     {
-       // throw new NotImplementedException();
+        List<Vector4> vertsDivided = new List<Vector4>();
+        foreach (Vector4 v in verts)
+        {
+             vertsDivided.Add(new Vector3(v.x / v.z, v.y / v.z, v.z));
+        }
+
+        return vertsDivided;
     }
 
     private List<Vector2Int> convertTo2D(List<Vector4> projpts)
