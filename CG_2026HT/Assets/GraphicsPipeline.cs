@@ -277,9 +277,13 @@ public class GrapchicsPipeline : MonoBehaviour
 
         List<Vector4> verts = Homog(myModel.vertices);
 
-        Matrix4x4 world = Matrix4x4.TRS(new Vector3(0, 0, 4), Quaternion.identity, Vector3.one);
+        spin++;
+        
+        Matrix4x4 translate = Matrix4x4.TRS(new Vector3(0, 3, 4), Quaternion.identity, Vector3.one);
 
-        Matrix4x4 view = Matrix4x4.LookAt(Vector3.zero, new Vector3(0, 0, 4), Vector3.up);
+        Matrix4x4 world = Matrix4x4.TRS(new Vector3(0, 0, 0), Quaternion.AngleAxis(spin, (new Vector3(0, 0, 1)).normalized), Vector3.one) * translate;
+
+        Matrix4x4 view = Matrix4x4.LookAt(Vector3.zero, new Vector3(0, 3, 4), Vector3.up);
 
         Matrix4x4 proj = Matrix4x4.Perspective(90, 1, 1, 1000);
 
@@ -310,7 +314,7 @@ public class GrapchicsPipeline : MonoBehaviour
     private List<Vector4> VertsDivZ(List<Vector4> pts)
     {
         List<Vector4> vertsDivided = new List<Vector4>();
-        foreach (Vector4 v in verts)
+        foreach (Vector4 v in pts)
         {
              vertsDivided.Add(new Vector3(v.x / v.z, v.y / v.z, v.z));
         }
@@ -325,8 +329,21 @@ public class GrapchicsPipeline : MonoBehaviour
         foreach (Vector4 p in projpts)
         {
             hold.Add(new Vector2Int(Mathf.RoundToInt((p.x - 1) * 1023 / 2), Mathf.RoundToInt((p.y - 1) * 1023 / 2)));
+
+            return hold;
         }
 
-        return hold;
+    }
+
+    private void clipProcess(ref Vector2 start, ref Vector2 end)
+    {
+        if (LineClip(ref start, ref end))
+        {
+            Vector2Int s_p = pixelize(start);
+            Vector2Int e_p = pixelize(end);
+
+            Draw(bresh(s_p, e_p));
+        }
+
     }
 }
